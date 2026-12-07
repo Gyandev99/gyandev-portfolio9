@@ -38,6 +38,7 @@ const roboto = Roboto({
 });
 
 export const metadata = {
+<<<<<<< HEAD
   title: "GyanDev (Gyan Dev) | Full-Stack, AI/ML & 3D Web Developer Portfolio",
   description:
     "Official 3D portfolio of GyanDev (Gyan Dev) — Full-Stack Developer, AI/ML Engineer, Android App Creator (StrictLock), and Three.js / React Three Fiber 3D WebGL Designer.",
@@ -99,17 +100,28 @@ export default function RootLayout({
     ],
   };
 
+=======
+  title: "GyanDev | 3D Interactive Project Launcher",
+  description:
+    "3D Interactive Developer Portfolio & Project Order Launcher with multiple themes and live typography.",
+};
+
+export default function RootLayout({ children }) {
+>>>>>>> 113b523f50286cfbae63be93988446811809ab44
   return (
     <html
       lang="en"
       className={`${poppins.variable} ${montserrat.variable} ${orbitron.variable} ${raleway.variable} ${roboto.variable} h-full antialiased`}
     >
+<<<<<<< HEAD
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
+=======
+>>>>>>> 113b523f50286cfbae63be93988446811809ab44
       <body className="min-h-full bg-[#070709] text-white overflow-hidden">
         {children}
       </body>
