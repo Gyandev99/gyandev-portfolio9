@@ -39,23 +39,23 @@ function MouseParallaxRig({ activeStation, onPointerAngle, isMobile }) {
       onPointerAngle(Math.round(state.pointer.x * 45));
     }
 
-    // Mobile-only camera framing (Desktop layout stays untouched)
+    // Mobile-only framing: lifts floor + 3D headlines higher up right under the Details pill banner
     let baseCam = activeStation.camPos;
     let baseTarget = activeStation.target;
 
     if (isMobile) {
       if (activeStation.id === "home") {
-        baseCam = [1.85, 1.35, 8.6];
-        baseTarget = [1.85, 0.95, 0];
+        baseCam = [1.85, 1.2, 8.6];
+        baseTarget = [1.85, .95, 0];
       } else if (activeStation.id === "skills") {
-        baseCam = [-13.6, 2.3, 6.8];
-        baseTarget = [-13.6, 1.45, -3];
+        baseCam = [-13.6, 1.85, 6.8];
+        baseTarget = [-13.6, 1.15, -3];
       } else if (activeStation.id === "projects") {
-        baseCam = [0, 1.75, -11.2];
-        baseTarget = [0, 1.45, -21];
+        baseCam = [0, 1.45, -11.2];
+        baseTarget = [0, 1.1, -21];
       } else if (activeStation.id === "contact") {
-        baseCam = [15.4, 2.15, 5.8];
-        baseTarget = [15.4, 1.25, -4];
+        baseCam = [15.4, 1.75, 5.8];
+        baseTarget = [15.4, 0.8, -4];
       }
     }
 
@@ -546,7 +546,7 @@ export default function Scene3D({
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.1,
         }}
-        camera={{ position: isMobile ? [1.85, 1.35, 8.6] : [-1.4, 1.45, 7.6], fov: 48 }}
+        camera={{ position: isMobile ? [1.85, 1.05, 8.6] : [-1.4, 1.45, 7.6], fov: 48 }}
       >
         <color attach="background" args={[theme.bg]} />
         <fog attach="fog" args={[theme.bg, 14, 38]} />
