@@ -45,17 +45,17 @@ function MouseParallaxRig({ activeStation, onPointerAngle, isMobile }) {
 
     if (isMobile) {
       if (activeStation.id === "home") {
-        baseCam = [1.85, 1.2, 8.6];
-        baseTarget = [1.85, .95, 0];
+        baseCam = [6.85, 1.32, 8.6];
+        baseTarget = [1.85, 0.75, 0];
       } else if (activeStation.id === "skills") {
         baseCam = [-13.6, 1.85, 6.8];
-        baseTarget = [-13.6, 1.15, -3];
+        baseTarget = [-13.6, 0.85, -3];
       } else if (activeStation.id === "projects") {
         baseCam = [0, 1.45, -11.2];
         baseTarget = [0, 1.1, -21];
       } else if (activeStation.id === "contact") {
         baseCam = [15.4, 1.75, 5.8];
-        baseTarget = [15.4, 0.8, -4];
+        baseTarget = [15.4, 0.50, -4];
       }
     }
 
@@ -167,7 +167,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       <group position={[1.85, -0.1, 0]}>
         <Suspense fallback={null}>
           {/* Bold 3D Extruded GYANDEV Title (Multi-Layer Z-Depth + Theme Rim) */}
-          <group position={[0, isMobile ? 2.15 : 2.32, -0.35]} scale={isMobile ? 0.85 : 1}>
+          <group position={[0, isMobile ? 2.45 : 2.6, -0.35]} scale={isMobile ? 0.85 : 1}>
             {/* Layer 1: Deep Dark 3D Back Extrusion */}
             <Text
               position={[0.035, -0.035, -0.08]}
@@ -267,7 +267,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       >
         <Suspense fallback={null}>
           <Text
-            position={[0, 2.62, 0]}
+            position={[0, 2.9, 0]}
             fontSize={0.26}
             letterSpacing={0.14}
             color={theme.primary}
@@ -330,7 +330,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       <group>
         <Suspense fallback={null}>
           <Text
-            position={[0, isMobile ? 3.35 : 2.38, -21]}
+            position={[0, isMobile ? 3.55 : 2.68, -21]}
             fontSize={0.28}
             letterSpacing={0.16}
             color={theme.primary}
@@ -449,7 +449,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       <group position={[15.4, -0.1, -4]} scale={isMobile ? 0.85 : 1}>
         <Suspense fallback={null}>
           <Text
-            position={[0, 2.15, 0]}
+            position={[0, 2.45, 0]}
             fontSize={0.28}
             letterSpacing={0.16}
             color={theme.primary}
