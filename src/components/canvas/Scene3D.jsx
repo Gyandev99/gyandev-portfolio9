@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, Suspense } from "react";
+import React, { useRef, useState, useEffect, Suspense } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
@@ -19,7 +19,7 @@ import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import { siteConfig } from "@/config/site.config";
 import { projectsData } from "@/data/projects";
 
-function MouseParallaxRig({ activeStation, onPointerAngle }) {
+function MouseParallaxRig({ activeStation, onPointerAngle, isMobile }) {
   const { camera } = useThree();
   const controlsRef = useRef();
   const targetCam = useRef(new THREE.Vector3(...activeStation.camPos));
@@ -29,8 +29,8 @@ function MouseParallaxRig({ activeStation, onPointerAngle }) {
     const step = Math.min(delta * 4, 1);
 
     const isProjects = activeStation.id === "projects";
-    const parallaxScaleX = isProjects ? 0.22 : 0.9;
-    const parallaxScaleY = isProjects ? 0.14 : 0.5;
+    const parallaxScaleX = isMobile ? 0.15 : isProjects ? 0.22 : 0.9;
+    const parallaxScaleY = isMobile ? 0.1 : isProjects ? 0.14 : 0.5;
 
     const mx = state.pointer.x * parallaxScaleX;
     const my = state.pointer.y * parallaxScaleY;
@@ -39,15 +39,35 @@ function MouseParallaxRig({ activeStation, onPointerAngle }) {
       onPointerAngle(Math.round(state.pointer.x * 45));
     }
 
+    // Mobile-only camera framing (Desktop layout stays untouched)
+    let baseCam = activeStation.camPos;
+    let baseTarget = activeStation.target;
+
+    if (isMobile) {
+      if (activeStation.id === "home") {
+        baseCam = [1.85, 1.35, 8.6];
+        baseTarget = [1.85, 0.95, 0];
+      } else if (activeStation.id === "skills") {
+        baseCam = [-13.6, 2.3, 6.8];
+        baseTarget = [-13.6, 1.45, -3];
+      } else if (activeStation.id === "projects") {
+        baseCam = [0, 1.75, -11.2];
+        baseTarget = [0, 1.45, -21];
+      } else if (activeStation.id === "contact") {
+        baseCam = [15.4, 2.15, 5.8];
+        baseTarget = [15.4, 1.25, -4];
+      }
+    }
+
     targetCam.current.set(
-      activeStation.camPos[0] + mx,
-      activeStation.camPos[1] + my,
-      activeStation.camPos[2]
+      baseCam[0] + mx,
+      baseCam[1] + my,
+      baseCam[2]
     );
     targetLook.current.set(
-      activeStation.target[0] + mx * 0.2,
-      activeStation.target[1] + my * 0.15,
-      activeStation.target[2]
+      baseTarget[0] + mx * 0.2,
+      baseTarget[1] + my * 0.15,
+      baseTarget[2]
     );
 
     camera.position.lerp(targetCam.current, step);
@@ -63,7 +83,7 @@ function MouseParallaxRig({ activeStation, onPointerAngle }) {
       enablePan={false}
       enableZoom={false}
       minDistance={4}
-      maxDistance={15}
+      maxDistance={18}
       maxPolarAngle={Math.PI / 2 - 0.06}
     />
   );
@@ -97,7 +117,7 @@ function WireframeCube({ position, scale = 0.45, speed = 1.4, theme }) {
   );
 }
 
-function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStation }) {
+function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStation, isMobile }) {
   const envGroupRef = useRef();
   const pyramidRef = useRef();
   const outerRingRef = useRef();
@@ -106,7 +126,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
   const [hoveredProjId, setHoveredProjId] = useState(null);
 
   useFrame((state, delta) => {
-    const rotStrength = activeStationId === "projects" ? 0.03 : 0.2;
+    const rotStrength = isMobile ? 0.02 : activeStationId === "projects" ? 0.03 : 0.2;
 
     if (envGroupRef.current) {
       envGroupRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -130,9 +150,16 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
     }
   });
 
+  // Staggered 3D floating positions above floor (floor is at y = -0.44)
+  const mobileProjectLayouts = [
+    { pos: [-0.45, 2.55, -20.6], rot: [0.04, 0.24, -0.02] },   // Top-Left tilted inward
+    { pos: [0.48, 1.45, -21.2], rot: [0.02, -0.26, 0.02] },   // Mid-Right tilted inward
+    { pos: [-0.35, 0.35, -20.4], rot: [-0.03, 0.2, -0.015] }, // Bottom-Left well above floor (-0.44)
+  ];
+
   return (
     <group ref={envGroupRef}>
-      <Sparkles count={120} scale={28} size={2.2} speed={0.4} color={theme.primary} />
+      <Sparkles count={isMobile ? 75 : 120} scale={28} size={2.2} speed={0.4} color={theme.primary} />
 
       {/* =========================================================
           ZONE 01: HOME HERO STAGE [1.85, -0.1, 0]
@@ -140,7 +167,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       <group position={[1.85, -0.1, 0]}>
         <Suspense fallback={null}>
           {/* Bold 3D Extruded GYANDEV Title (Multi-Layer Z-Depth + Theme Rim) */}
-          <group position={[0, 2.32, -0.35]}>
+          <group position={[0, isMobile ? 2.15 : 2.32, -0.35]} scale={isMobile ? 0.85 : 1}>
             {/* Layer 1: Deep Dark 3D Back Extrusion */}
             <Text
               position={[0.035, -0.035, -0.08]}
@@ -233,7 +260,11 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       {/* =========================================================
           ZONE 02: SKILLS & MILESTONES TOWERS [-13.6, 0, -3]
          ========================================================= */}
-      <group position={[-13.6, 0, -3]} onClick={() => onSelectStation("skills")}>
+      <group
+        position={[-13.6, 0, -3]}
+        scale={isMobile ? 0.85 : 1}
+        onClick={() => onSelectStation("skills")}
+      >
         <Suspense fallback={null}>
           <Text
             position={[0, 2.62, 0]}
@@ -299,7 +330,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       <group>
         <Suspense fallback={null}>
           <Text
-            position={[0, 2.38, -21]}
+            position={[0, isMobile ? 3.35 : 2.38, -21]}
             fontSize={0.28}
             letterSpacing={0.16}
             color={theme.primary}
@@ -314,18 +345,32 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
 
         {projectsData.map((proj, index) => {
           const isHovered = hoveredProjId === proj.id;
+          const mobileSlot = mobileProjectLayouts[index % mobileProjectLayouts.length];
+
+          // Mobile: staggered left/right 3D cards floating well above the floor (y >= 0.35)
+          // Desktop: exact proj.position3D & proj.rotation3D unchanged
+          const cardPosition = isMobile ? mobileSlot.pos : proj.position3D;
+          const cardRotation = isMobile ? mobileSlot.rot : proj.rotation3D || [0, 0, 0];
+          const cardScale = isMobile
+            ? isHovered
+              ? 0.96
+              : 0.88
+            : isHovered
+            ? 1.06
+            : 1;
+
           return (
             <Float
               key={proj.id}
               speed={1.6 + index * 0.25}
-              rotationIntensity={isHovered ? 0.04 : 0.14}
-              floatIntensity={isHovered ? 0.08 : 0.28}
-              floatingRange={[-0.08, 0.08]}
+              rotationIntensity={isMobile ? 0.05 : isHovered ? 0.04 : 0.14}
+              floatIntensity={isMobile ? 0.1 : isHovered ? 0.08 : 0.28}
+              floatingRange={[-0.06, 0.06]}
             >
               <group
-                position={proj.position3D}
-                rotation={proj.rotation3D || [0, 0, 0]}
-                scale={isHovered ? 1.06 : 1}
+                position={cardPosition}
+                rotation={cardRotation}
+                scale={cardScale}
                 onPointerOver={(e) => {
                   e.stopPropagation();
                   setHoveredProjId(proj.id);
@@ -340,13 +385,13 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
                   onSelectProject(proj);
                 }}
               >
-                <RoundedBox args={[2.15, 1.4, 0.14]} radius={0.08}>
+                <RoundedBox args={isMobile ? [2.15, 1.08, 0.16] : [2.15, 1.4, 0.14]} radius={0.08}>
                   <meshStandardMaterial
                     color={isHovered ? "#4b5563" : "#374151"}
                     metalness={0.55}
                     roughness={0.35}
                     emissive={isHovered ? theme.primary : "#1f2937"}
-                    emissiveIntensity={isHovered ? 0.28 : 0.15}
+                    emissiveIntensity={isHovered ? 0.28 : 0.18}
                   />
                   <Edges color={isHovered ? theme.primary : theme.secondary} />
                 </RoundedBox>
@@ -354,10 +399,10 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
                 {/* Native 3D Text inside Grey Card */}
                 <Suspense fallback={null}>
                   <Text
-                    position={[0, 0.22, 0.09]}
-                    maxWidth={1.85}
+                    position={[0, isMobile ? 0.18 : 0.22, 0.1]}
+                    maxWidth={1.9}
                     textAlign="center"
-                    fontSize={0.14}
+                    fontSize={0.135}
                     letterSpacing={0.06}
                     color={theme.primary}
                     anchorX="center"
@@ -369,10 +414,10 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
                   </Text>
 
                   <Text
-                    position={[0, -0.15, 0.09]}
-                    maxWidth={1.85}
+                    position={[0, isMobile ? -0.1 : -0.15, 0.1]}
+                    maxWidth={1.9}
                     textAlign="center"
-                    fontSize={0.1}
+                    fontSize={0.095}
                     letterSpacing={0.05}
                     color="#ffffff"
                     anchorX="center"
@@ -382,14 +427,14 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
                   </Text>
 
                   <Text
-                    position={[0, -0.44, 0.09]}
-                    fontSize={0.085}
+                    position={[0, isMobile ? -0.34 : -0.44, 0.1]}
+                    fontSize={0.082}
                     letterSpacing={0.08}
                     color={theme.primary}
                     anchorX="center"
                     anchorY="middle"
                   >
-                    {isHovered ? "[ OPEN DETAILS ]" : "CLICK TO INSPECT"}
+                    {isHovered ? "[ OPEN DETAILS ]" : isMobile ? "TAP TO INSPECT" : "CLICK TO INSPECT"}
                   </Text>
                 </Suspense>
               </group>
@@ -401,7 +446,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
       {/* =========================================================
           ZONE 04: HIRE / CONTACT LAUNCHPAD BEACON [15.4, -0.1, -4]
          ========================================================= */}
-      <group position={[15.4, -0.1, -4]}>
+      <group position={[15.4, -0.1, -4]} scale={isMobile ? 0.85 : 1}>
         <Suspense fallback={null}>
           <Text
             position={[0, 2.15, 0]}
@@ -446,7 +491,7 @@ function LaunchpadStage({ theme, activeStationId, onSelectProject, onSelectStati
         <planeGeometry args={[80, 80]} />
         <MeshReflectorMaterial
           blur={[250, 80]}
-          resolution={512}
+          resolution={isMobile ? 256 : 512}
           mixBlur={0.85}
           mixStrength={45}
           roughness={0.35}
@@ -482,18 +527,26 @@ export default function Scene3D({
   onPointerAngle,
 }) {
   const theme = siteConfig.themes[currentTheme] || siteConfig.themes.blackGoldPro;
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkViewport = () => setIsMobile(window.innerWidth < 768);
+    checkViewport();
+    window.addEventListener("resize", checkViewport);
+    return () => window.removeEventListener("resize", checkViewport);
+  }, []);
 
   return (
     <div className="fixed inset-0 w-screen h-screen touch-none cursor-grab active:cursor-grabbing">
       <Canvas
-        dpr={[1, 2]}
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.1,
         }}
-        camera={{ position: [-1.4, 1.45, 7.6], fov: 48 }}
+        camera={{ position: isMobile ? [1.85, 1.35, 8.6] : [-1.4, 1.45, 7.6], fov: 48 }}
       >
         <color attach="background" args={[theme.bg]} />
         <fog attach="fog" args={[theme.bg, 14, 38]} />
@@ -528,13 +581,15 @@ export default function Scene3D({
           activeStationId={activeStation.id}
           onSelectProject={onSelectProject}
           onSelectStation={onSelectStation}
+          isMobile={isMobile}
         />
         <MouseParallaxRig
           activeStation={activeStation}
           onPointerAngle={onPointerAngle}
+          isMobile={isMobile}
         />
 
-        <EffectComposer multisampling={4}>
+        <EffectComposer multisampling={isMobile ? 0 : 4}>
           <Bloom
             intensity={1.15}
             luminanceThreshold={0.95}
